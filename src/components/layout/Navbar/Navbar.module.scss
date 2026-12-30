@@ -49,10 +49,9 @@
   .logoImg {
     width: 3.25rem;
     height: 3.25rem;
-    object-fit: contain;
-    border-radius: $radius-full;
+    position: relative;
     display: block;
-    transition: $transition-smooth;
+    svg { position: absolute; }
   }
 
   .dot {

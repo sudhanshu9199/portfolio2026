@@ -1,0 +1,116 @@
+.overlay {
+  --size: min(8vw, 15svh);
+  --orange: #ff9200;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  overflow: hidden;
+  color: #fff6e7;
+  font: 500 clamp(12px, 1.86vw, 3.5svh)/1.2 var(--font-geist-mono), monospace;
+  animation: failOpen 0s 9s forwards;
+}
+
+@keyframes failOpen { to { visibility: hidden; } }
+
+.panels {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  div {
+    flex: 1;
+    margin-right: -1px;
+    background: #0b0908 url("/kinetic-grain.svg");
+    border-left: 1px solid #191613;
+  }
+}
+
+.edition { position: absolute; top: 7.5%; left: 5.4%; letter-spacing: .045em; }
+
+.beam {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 50%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ff810042, var(--orange));
+  filter: drop-shadow(0 0 5px #ff7700);
+  &::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translate(50%, -50%);
+    width: calc(var(--size) * .41);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--orange);
+    box-shadow: 0 0 2vw #ff6a00, 0 0 5vw #ff760080;
+  }
+  i {
+    position: absolute;
+    top: -5px;
+    height: 12px;
+    width: 1px;
+    background: currentColor;
+    left: 34%;
+    &:nth-child(2) { left: 63%; }
+    &:nth-child(3) { left: 90%; }
+  }
+}
+
+.orbit, .mark {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: var(--size);
+  height: var(--size);
+}
+.orbit { width: calc(var(--size) * 5.7); height: auto; opacity: 0; }
+.mark > div { width: 100%; height: 100%; visibility: hidden; }
+.icon { position: relative; top: 25%; left: -3%; transform: rotate(60deg); overflow: visible; }
+.mark circle { filter: drop-shadow(0 0 22px #ff700092); }
+
+.copy {
+  position: absolute;
+  visibility: hidden;
+  top: 44%;
+  width: 100%;
+  text-align: center;
+}
+.name {
+  font: 900 min(7.25vw, 13svh)/1.1 var(--font-geist-sans), sans-serif;
+  letter-spacing: -.045em;
+  display: flex;
+  justify-content: center;
+  gap: .23em;
+  > span { clip-path: inset(0 -0.1em); }
+  span span { display: inline-block; }
+}
+.mask {
+  margin-top: 4svh;
+  letter-spacing: .045em;
+  clip-path: inset(0);
+
+  b { color: var(--orange); font-weight: inherit; }
+}
+
+.counter {
+  position: absolute;
+  right: 4.4%;
+  bottom: 11%;
+  display: flex;
+  height: 1em;
+  overflow: hidden;
+  font: 850 min(7.6vw, 14svh)/1 var(--font-geist-sans), sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.045em;
+  padding-right: .05em;
+  span span { display: block; height: 1em; }
+}
+
+@media (max-aspect-ratio: 4/5) {
+  .overlay { --size: min(17vw, 12svh); }
+  .name { flex-direction: column; gap: 0; font-size: 13vw; line-height: .99; }
+  .mask { font-size: 3.3vw; letter-spacing: 0; margin-top: 2.6svh; }
+  .counter { font-size: 14vw; bottom: 7%; }
+}

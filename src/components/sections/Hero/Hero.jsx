@@ -16,7 +16,8 @@ export default function Hero() {
 
   const { contextSafe } = useGSAP(
     () => {
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      const intro = document.querySelector('[data-kinetic-intro="playing"]');
+      const tl = gsap.timeline({ paused: !!intro, defaults: { ease: "power3.out" } });
 
       if (badgeRef.current) {
         tl.from(badgeRef.current, {
@@ -37,11 +38,16 @@ export default function Hero() {
           "-=0.4",
         );
       }
+      if (intro) {
+        const reveal = () => tl.play();
+        intro.addEventListener("portfolio-reveal", reveal, { once: true });
+        return () => intro.removeEventListener("portfolio-reveal", reveal);
+      }
     },
     { scope: heroRef },
   );
 
-  const handleArrowHover = contextSafe(() => {
+  const handleArrowHover = () => {
     if (isArrowAnimating.current || !arrowRef.current) return;
     isArrowAnimating.current = true;
 
@@ -68,7 +74,7 @@ export default function Hero() {
         duration: 0.32,
         ease: "power3.out",
       });
-  });
+  };
 
   return (
     <section ref={heroRef} className={styles.heroSection}>
@@ -173,7 +179,7 @@ export default function Hero() {
                 href="#contact"
                 className={styles.centerArrowBtn}
                 aria-label="Hire Me"
-                onMouseEnter={handleArrowHover}
+                onMouseEnter={() => contextSafe(handleArrowHover)()}
               >
                 <svg
                   ref={arrowRef}

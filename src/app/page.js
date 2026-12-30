@@ -1,4 +1,4 @@
-import Preloader from "@/components/layout/Preloader";
+import Preloader from "@/components/layout/Preloader/PreloaderV2";
 import Navbar from "@/components/layout/Navbar/Navbar";
 import Footer from "@/components/layout/Footer";
 import AboutMeSection from "@/components/sections/AboutMeSection/AboutMeSection";

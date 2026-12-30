@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { KineticMark } from "../Preloader/PreloaderV2";
 import styles from "./Navbar.module.scss";
 
 export default function Navbar() {
@@ -13,14 +13,9 @@ export default function Navbar() {
       <nav className={styles.nav}>
         {/* Left: Name & Logo */}
         <Link href="/" className={styles.name} onClick={() => setIsOpen(false)}>
-          <Image
-            src="/assets/pageLogo.png"
-            alt="Sudhanshu logo"
-            width={58}
-            height={58}
-            priority
-            className={styles.logoImg}
-          />
+          <span data-preloader-target="" className={styles.logoImg}>
+            <KineticMark />
+          </span>
           <span>Sudhanshu</span>
           <span className={styles.dot}>.</span>
         </Link>

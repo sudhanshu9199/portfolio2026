@@ -5,16 +5,12 @@ import Link from "next/link";
 import BrandIcon from "@/components/common/BrandIcon";
 import LeafAccent from "@/components/common/LeafAccent";
 import { expertiseData } from "@/data/expertiseData";
+import ExpertiseStage from "./ExpertiseStage";
 import ExpertiseCard from "./ExpertiseCard";
 import styles from "./MyExpertise.module.scss";
 
 const MyExpertise = () => {
-  // Card 01 is default expanded as requested
   const [activeCardIndex, setActiveCardIndex] = useState(0);
-
-  const handleToggleCard = (index) => {
-    setActiveCardIndex((prev) => (prev === index ? null : index));
-  };
 
   return (
     <div className={styles.MyExpertise} id="skills">
@@ -52,15 +48,19 @@ const MyExpertise = () => {
         </Link>
       </div>
 
-      <div className={styles.cardsWrapper}>
-        {expertiseData.map((card, idx) => (
-          <ExpertiseCard
-            key={card.id}
-            card={card}
-            isActive={activeCardIndex === idx}
-            onToggle={() => handleToggleCard(idx)}
-          />
-        ))}
+      <div className={styles.showcase}>
+        <div className={styles.cardsWrapper}>
+          {expertiseData.map((card, idx) => (
+            <ExpertiseCard
+              key={card.id}
+              card={card}
+              number={String(idx + 1).padStart(2, "0")}
+              isActive={activeCardIndex === idx}
+              onToggle={() => setActiveCardIndex(idx)}
+            />
+          ))}
+        </div>
+        <ExpertiseStage active={activeCardIndex} total={expertiseData.length} />
       </div>
     </div>
   );
