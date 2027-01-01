@@ -7,6 +7,7 @@ import styles from "./Hero.module.scss";
 import Image from "next/image";
 import Link from "next/link";
 import CapPins from "./CapPins";
+import { social } from "@/data/profile";
 
 export default function Hero() {
   const heroRef = useRef(null);
@@ -212,7 +213,7 @@ export default function Hero() {
           <Image
             src="/assets/own_try2.png"
             ref={portraitRef}
-            alt="Hero visual"
+            alt="Sudhanshu Ghosh, AI and full-stack developer"
             width={808}
             height={808}
             className={styles.img}
@@ -226,7 +227,7 @@ export default function Hero() {
               <div className={styles.socialMediaIcons}>
                 {/* GitHub */}
                 <a
-                  href="https://github.com/sudhanshu9199"
+                  href={social.github}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.socialIconBtn}
@@ -248,7 +249,7 @@ export default function Hero() {
 
                 {/* LinkedIn */}
                 <a
-                  href="https://linkedin.com/in/sudhanshu9199"
+                  href={social.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.socialIconBtn}
@@ -266,7 +267,7 @@ export default function Hero() {
 
                 {/* Threads */}
                 <a
-                  href="https://www.threads.com/@sudhanshu_9199"
+                  href={social.threads}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.socialIconBtn}

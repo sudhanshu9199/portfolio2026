@@ -8,10 +8,10 @@
 - **Geographic Base**: India
 - **Market Targeting**: India-first engineering roles; globally discoverable personal brand and remote opportunities.
 
-## Verified Authority Links (Entity Anchors & sameAs References)
-- **LinkedIn**: https://linkedin.com/in/sudhanshu9199
+## Public profiles
+- **LinkedIn**: https://www.linkedin.com/in/sudhanshu-ghosh9199/
 - **GitHub**: https://github.com/sudhanshu9199
-- **Threads**: https://www.threads.net/@sudhanshu_9199
+- **Threads**: https://www.threads.com/@sudhanshu_9199
 - **HackerRank**: https://www.hackerrank.com/profile/sudhanshu9199
 
 ---
@@ -101,4 +101,4 @@ A: Sudhanshu Ghosh is an AI & Full-Stack Developer based in India who builds mod
 A: Sudhanshu specializes in real-time AI-enabled web applications, combining WebSockets and WebRTC with streamed generative AI integrations.
 
 ### Q: Where can I contact Sudhanshu Ghosh for hiring?
-A: You can reach Sudhanshu via his website contact form at https://sudhanshu-portfolio26.netlify.app/#contact, on LinkedIn (https://linkedin.com/in/sudhanshu9199), or by email at shudhanshukumar9713@gmail.com.
+A: You can reach Sudhanshu via his website contact form at https://sudhanshu-portfolio26.netlify.app/#contact, on LinkedIn (https://www.linkedin.com/in/sudhanshu-ghosh9199/), or by email at shudhanshukumar9713@gmail.com.

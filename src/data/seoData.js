@@ -1,11 +1,16 @@
+import { githubHandle, social } from "./profile";
+
+const url = "https://sudhanshu-portfolio26.netlify.app/";
+
 export const siteConfig = {
   name: "Sudhanshu Ghosh",
-  title: "Sudhanshu Ghosh — Portfolio | AI & Full-Stack Developer",
-  shortTitle: "Sudhanshu Ghosh Portfolio | AI & Full-Stack Engineer",
+  handle: githubHandle,
+  title: "Sudhanshu Ghosh | AI & Full-Stack Developer Portfolio",
+  shortTitle: "Sudhanshu Ghosh | AI & Full-Stack Developer",
   description:
-    "AI & Full-Stack Developer building modern, scalable web applications with React, Next.js, Node.js, MongoDB, and modern AI APIs. Specializing in real-time WebRTC/Socket.io systems and Generative AI workflows.",
-  url: "https://sudhanshu-portfolio26.netlify.app",
-  ogImage: "https://sudhanshu-portfolio26.netlify.app/assets/aboutMe3.png",
+    "Sudhanshu Ghosh (@" + githubHandle + ") is an AI and full-stack developer in India. Explore his real-time web apps, AI projects and source code.",
+  url,
+  ogImage: new URL("/assets/aboutMe3.png", url).href,
   locale: "en_US",
   author: {
     name: "Sudhanshu Ghosh",
@@ -14,49 +19,13 @@ export const siteConfig = {
     email: "shudhanshukumar9713@gmail.com",
     availableForHire: true,
   },
-  social: {
-    github: "https://github.com/sudhanshu9199",
-    linkedin: "https://linkedin.com/in/sudhanshu9199",
-    threads: "https://www.threads.net/@sudhanshu_9199",
-    hackerrank: "https://www.hackerrank.com/profile/sudhanshu9199",
-  },
-  keywords: [
-    // Layer 1: Core Full-Stack
-    "Sudhanshu Ghosh",
-    "Sudhanshu Ghosh portfolio",
-    "AI and Full Stack Developer",
-    "Full Stack Developer India",
-    "React Developer",
-    "Next.js Developer",
-    "Node.js Developer",
-    "Express.js",
-    "MongoDB",
-    "REST API Architecture",
-    "JavaScript Developer",
-    "TypeScript",
-    // Layer 2: Differentiation (Real-Time & AI Web)
-    "Real-time Web Applications",
-    "Socket.io Developer",
-    "WebRTC Video Chat",
-    "Real-time Collaboration",
-    "AI API Integration",
-    "Streaming AI Responses",
-    "Scalable API Architecture",
-    // Layer 3: Emerging Specialization (GenAI Apps)
-    "Generative AI Developer",
-    "Gemini API Applications",
-    "Prompt Engineering",
-    "Structured Outputs",
-    "LLM Integration",
-    "Multimodal AI Web Apps",
-    "AI Agent Workflows",
-  ],
+  social,
 };
 
 export const faqData = [
   {
     question: "Who is Sudhanshu Ghosh?",
-    answer: "I’m a full-stack and AI developer based in India. I build real-time apps and AI tools.",
+    answer: `I’m Sudhanshu Ghosh, a full-stack and AI developer based in India. I build real-time apps and AI tools. My code is on GitHub under @${githubHandle}.`,
   },
   {
     question: "What’s your tech stack?",
@@ -76,170 +45,90 @@ export const faqData = [
   },
 ];
 
-export const generateJsonLd = () => {
+// Keep one identity across the homepage, work samples and public profiles.
+export function generateJsonLd(projects) {
+  const { name, handle, author, description, ogImage, title } = siteConfig;
+  const person = { "@id": url + "#person" };
+  const website = { "@id": url + "#website" };
+  const page = { "@id": url + "#profilepage" };
+  const works = { "@id": url + "#projects" };
+  const faq = { "@id": url + "#faq" };
+  const items = projects.map((project, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    item: {
+      "@type": project.githubUrl ? "SoftwareSourceCode" : "CreativeWork",
+      name: project.fullTitle,
+      description: project.description || project.summary || undefined,
+      url: project.liveDemoUrl || project.githubUrl || undefined,
+      codeRepository: project.githubUrl || undefined,
+      image: project.image ? new URL(project.image, url).href : undefined,
+      author: person,
+    },
+  }));
+
   return {
     "@context": "https://schema.org",
     "@graph": [
-      // 1. Person Entity (Authority, E-E-A-T & sameAs disambiguation)
       {
+        ...person,
         "@type": "Person",
-        "@id": `${siteConfig.url}/#person`,
-        name: siteConfig.name,
+        name,
+        alternateName: handle,
         givenName: "Sudhanshu",
         familyName: "Ghosh",
-        jobTitle: siteConfig.author.role,
-        description: siteConfig.description,
-        url: siteConfig.url,
-        image: siteConfig.ogImage,
-        sameAs: [
-          siteConfig.social.github,
-          siteConfig.social.linkedin,
-          siteConfig.social.threads,
-          siteConfig.social.hackerrank,
-        ],
-        nationality: {
-          "@type": "Country",
-          name: "India",
-        },
-        address: {
-          "@type": "PostalAddress",
-          addressCountry: "IN",
-        },
+        jobTitle: author.role,
+        description,
+        url,
+        mainEntityOfPage: page,
+        image: ogImage,
+        sameAs: Object.values(social),
+        homeLocation: { "@type": "Country", name: author.location },
         knowsAbout: [
-          "Full-Stack Web Development",
-          "Generative AI Application Development",
-          "React.js",
-          "Next.js",
-          "Node.js",
-          "Express.js",
-          "MongoDB",
-          "Socket.io",
-          "WebRTC",
-          "Gemini API",
-          "REST APIs",
-          "Prompt Engineering",
-          "Real-time Systems",
-          "JavaScript",
-          "TypeScript",
+          "Full-stack web development", "Generative AI", "React", "Next.js",
+          "Node.js", "MongoDB", "Socket.IO", "WebRTC", "JavaScript", "TypeScript",
         ],
-        hasOccupation: {
-          "@type": "Occupation",
-          name: "Full Stack Engineer",
-          occupationLocation: {
-            "@type": "Country",
-            name: "India",
-          },
-          skills: "Full-Stack Development, Generative AI Integration, Real-Time WebRTC Systems",
-        },
       },
-
-      // 2. WebSite Entity
       {
+        ...website,
         "@type": "WebSite",
-        "@id": `${siteConfig.url}/#website`,
-        url: siteConfig.url,
-        name: siteConfig.title,
-        description: siteConfig.description,
-        publisher: {
-          "@id": `${siteConfig.url}/#person`,
-        },
-        inLanguage: "en-US",
+        url,
+        name,
+        alternateName: handle,
+        description,
+        publisher: person,
+        inLanguage: "en",
       },
-
-      // 3. ProfilePage Entity (Google Knowledge Graph & Profile Anchor)
       {
+        ...page,
         "@type": "ProfilePage",
-        "@id": `${siteConfig.url}/#profilepage`,
-        url: siteConfig.url,
-        name: siteConfig.title,
-        isPartOf: {
-          "@id": `${siteConfig.url}/#website`,
-        },
-        about: {
-          "@id": `${siteConfig.url}/#person`,
-        },
-        mainEntity: {
-          "@id": `${siteConfig.url}/#person`,
-        },
-        inLanguage: "en-US",
+        url,
+        name: title,
+        description,
+        isPartOf: website,
+        mainEntity: person,
+        about: person,
+        primaryImageOfPage: { "@type": "ImageObject", contentUrl: ogImage },
+        hasPart: [faq],
+        mentions: items.length ? works : undefined,
+        inLanguage: "en",
       },
-
-      // 4. ItemList of Software Applications (Project Showcase Entity Graph)
-      {
+      ...(items.length ? [{
+        ...works,
         "@type": "ItemList",
-        "@id": `${siteConfig.url}/#projects`,
-        name: "Sudhanshu Ghosh Featured Projects",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            item: {
-              "@type": "SoftwareApplication",
-              name: "ConnectX",
-              headline: "Real-Time Communication Platform",
-              description:
-                "A real-time communication platform featuring chat, voice calls, and video calls with adaptive video quality, WebRTC, Socket.io, and AI-powered reply suggestions.",
-              applicationCategory: "CommunicationApplication",
-              operatingSystem: "Web",
-              url: "https://connectx-chat-with.netlify.app/",
-              codeRepository: "https://github.com/sudhanshu9199/chat-APP-Like",
-              author: {
-                "@id": `${siteConfig.url}/#person`,
-              },
-            },
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            item: {
-              "@type": "SoftwareApplication",
-              name: "AURA",
-              headline: "AI Conversational Assistant",
-              description:
-                "An intelligent AI chat application powered by Google Gemini API, engineered for context-aware natural conversations based on historical dialogue threads.",
-              applicationCategory: "BusinessApplication",
-              operatingSystem: "Web",
-              url: "https://first-chatbot-ai.netlify.app/",
-              codeRepository: "https://github.com/sudhanshu9199/AI-ChatBot",
-              author: {
-                "@id": `${siteConfig.url}/#person`,
-              },
-            },
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            item: {
-              "@type": "SoftwareApplication",
-              name: "Caption Generator AI",
-              headline: "Multimodal AI Caption Generator",
-              description:
-                "An AI-powered multimodal application analyzing uploaded images and crafting personalized, high-engagement social media captions via prompt engineering.",
-              applicationCategory: "MultimediaApplication",
-              operatingSystem: "Web",
-              url: "https://caption-generator-ai.netlify.app/",
-              codeRepository: "https://github.com/sudhanshu9199/caption-generator-AI",
-              author: {
-                "@id": `${siteConfig.url}/#person`,
-              },
-            },
-          },
-        ],
-      },
-
-      // 5. FAQPage (AEO: Direct Zero-Click Answers & AI Overviews)
+        name: name + " — Featured Projects",
+        numberOfItems: items.length,
+        itemListElement: items,
+      }] : []),
       {
+        ...faq,
         "@type": "FAQPage",
-        "@id": `${siteConfig.url}/#faq`,
-        mainEntity: faqData.map((item) => ({
+        mainEntity: faqData.map(({ question, answer }) => ({
           "@type": "Question",
-          name: item.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: item.answer,
-          },
+          name: question,
+          acceptedAnswer: { "@type": "Answer", text: answer },
         })),
       },
     ],
   };
-};
+}

@@ -9,10 +9,10 @@
 - **Official Portfolio**: https://sudhanshu-portfolio26.netlify.app/
 - **Availability**: Actively open to full-time Software Engineer, Frontend Engineer, and Full-Stack AI Engineer opportunities.
 
-## Verified Authority Links (Entity Anchors)
+## Public profiles
 - **GitHub**: https://github.com/sudhanshu9199
-- **LinkedIn**: https://linkedin.com/in/sudhanshu9199
-- **Threads**: https://www.threads.net/@sudhanshu_9199
+- **LinkedIn**: https://www.linkedin.com/in/sudhanshu-ghosh9199/
+- **Threads**: https://www.threads.com/@sudhanshu_9199
 - **HackerRank**: https://www.hackerrank.com/profile/sudhanshu9199
 
 ---

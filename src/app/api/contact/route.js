@@ -1,12 +1,26 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
-import fs from "fs";
-import path from "path";
+import { isIP } from "node:net";
 
 // In-memory rate limiting map (IP -> timestamps array)
 const rateLimitMap = new Map();
 const RATE_LIMIT_WINDOW = 10 * 60 * 1000; // 10 minutes
 const MAX_REQUESTS = 5;
+const MAX_CLIENTS = 4096;
+const MAX_BYTES = 32 * 1024;
+
+// Stop reading at the limit even if the request has no Content-Length.
+async function readContact(req) {
+  if (!req.body) return null;
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req.body) {
+    size += chunk.byteLength;
+    if (size > MAX_BYTES) throw new RangeError();
+    chunks.push(chunk);
+  }
+  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+}
 
 // Basic HTML sanitizer to prevent injection
 function sanitize(str) {
@@ -21,19 +35,28 @@ function sanitize(str) {
 
 export async function POST(req) {
   try {
-    const ip =
-      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      req.headers.get("x-real-ip") ||
-      "127.0.0.1";
+    if (req.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
+      return NextResponse.json({ success: false, error: "Expected JSON." }, { status: 415 });
+    }
+
+    // On Netlify, use the connection address supplied by the edge.
+    const address = req.headers.get("x-nf-client-connection-ip");
+    const ip = process.env.SITE_ID && address && isIP(address) ? address : "local";
 
     // 1. Rate Limiting Check
     const now = Date.now();
+    // Keep the oldest activity first so expiry only visits stale entries.
+    for (const [client, times] of rateLimitMap) {
+      if (now - times.at(-1) < RATE_LIMIT_WINDOW) break;
+      rateLimitMap.delete(client);
+    }
     const timestamps = rateLimitMap.get(ip) || [];
     const validTimestamps = timestamps.filter(
       (ts) => now - ts < RATE_LIMIT_WINDOW,
     );
 
-    if (validTimestamps.length >= MAX_REQUESTS) {
+    if (validTimestamps.length >= MAX_REQUESTS ||
+        (!timestamps.length && rateLimitMap.size >= MAX_CLIENTS)) {
       return NextResponse.json(
         {
           success: false,
@@ -45,13 +68,23 @@ export async function POST(req) {
     }
 
     validTimestamps.push(now);
+    rateLimitMap.delete(ip);
     rateLimitMap.set(ip, validTimestamps);
 
-    const body = await req.json();
-    const { name, email, topic, subject, message, _honeypot } = body;
+    let body;
+    try {
+      body = await readContact(req);
+    } catch (error) {
+      const large = error instanceof RangeError;
+      return NextResponse.json(
+        { success: false, error: large ? "Form is too large." : "Invalid JSON." },
+        { status: large ? 413 : 400 },
+      );
+    }
+    const { name, email, topic, subject = "", message, _honeypot } = body ?? {};
 
     // 2. Honeypot Bot Trap Check
-    if (_honeypot && String(_honeypot).trim().length > 0) {
+    if (typeof _honeypot === "string" && _honeypot.trim()) {
       // Silently accept bot submission without processing
       return NextResponse.json({
         success: true,
@@ -61,7 +94,12 @@ export async function POST(req) {
     }
 
     // 3. Strict Validation
-    if (!name || String(name).trim().length < 2) {
+    if ([name, email, subject].some(value => typeof value !== "string" || /\p{Cc}/u.test(value)) ||
+        typeof message !== "string" || name.length > 100 || email.length > 254 ||
+        subject.length > 160 || message.length > 5000) {
+      return NextResponse.json({ success: false, error: "Invalid or oversized form fields." }, { status: 400 });
+    }
+    if (name.trim().length < 2) {
       return NextResponse.json(
         {
           success: false,
@@ -71,8 +109,8 @@ export async function POST(req) {
       );
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!email || !emailRegex.test(String(email).trim())) {
+    const emailRegex = /^[^\s@,;:"<>()[\]\\]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i;
+    if (!emailRegex.test(email.trim())) {
       return NextResponse.json(
         { success: false, error: "Please provide a valid email address." },
         { status: 400 },
@@ -94,7 +132,7 @@ export async function POST(req) {
       );
     }
 
-    if (!message || String(message).trim().length < 10) {
+    if (message.trim().length < 10) {
       return NextResponse.json(
         {
           success: false,
@@ -129,6 +167,7 @@ export async function POST(req) {
         host: process.env.SMTP_HOST || "smtp.gmail.com",
         port: Number(process.env.SMTP_PORT) || 465,
         secure: process.env.SMTP_SECURE === "false" ? false : true,
+        requireTLS: true,
         auth: {
           user: smtpUser,
           pass: smtpPass,
@@ -136,8 +175,8 @@ export async function POST(req) {
       });
 
       const mailOptions = {
-        from: `"${cleanName}" <${smtpUser}>`,
-        replyTo: cleanEmail,
+        from: { name: "Sudhanshu Ghosh Portfolio", address: smtpUser },
+        replyTo: { name: name.trim(), address: email.trim() },
         to: receiverEmail,
         subject: `[Portfolio] ${cleanTopic}: ${cleanSubject}`,
         text: `New Portfolio Message\n\nName: ${cleanName}\nEmail: ${cleanEmail}\nTopic: ${cleanTopic}\nSubject: ${cleanSubject}\n\nMessage:\n${cleanMessage}\n\nSent at: ${new Date().toISOString()}`,
@@ -161,51 +200,10 @@ export async function POST(req) {
 
       await transporter.sendMail(mailOptions);
     } else {
-      // Local / Development Fallback: Log inquiry safely & store to fallback messages directory
-      console.log("=========================================");
-      console.log("📥 NEW PORTFOLIO INQUIRY RECEIVED");
-      console.log("From:   ", cleanName, `<${cleanEmail}>`);
-      console.log("Topic:  ", cleanTopic);
-      console.log("Subject:", cleanSubject);
-      console.log("Message:", cleanMessage);
-      console.log("Time:   ", new Date().toISOString());
-      console.log(
-        "Note: Set GMAIL_USER & GMAIL_APP_PASSWORD in .env.local for direct SMTP dispatch.",
+      return NextResponse.json(
+        { success: false, error: "Message delivery is unavailable. Please use the direct email link." },
+        { status: 503 },
       );
-      console.log("=========================================");
-
-      // Persist to local fallback inbox so messages are never lost
-      try {
-        const dataDir = path.join(process.cwd(), "src", "data");
-        if (!fs.existsSync(dataDir)) {
-          fs.mkdirSync(dataDir, { recursive: true });
-        }
-        const filePath = path.join(dataDir, "inquiries_log.json");
-        let existing = [];
-        if (fs.existsSync(filePath)) {
-          try {
-            existing = JSON.parse(fs.readFileSync(filePath, "utf8"));
-          } catch {
-            existing = [];
-          }
-        }
-        existing.push({
-          id: Date.now(),
-          name: cleanName,
-          email: cleanEmail,
-          topic: cleanTopic,
-          subject: cleanSubject,
-          message: cleanMessage,
-          createdAt: new Date().toISOString(),
-          ip,
-        });
-        fs.writeFileSync(filePath, JSON.stringify(existing, null, 2));
-      } catch (logErr) {
-        console.warn(
-          "Could not save to local inquiries_log.json:",
-          logErr.message,
-        );
-      }
     }
 
     return NextResponse.json({
@@ -213,8 +211,8 @@ export async function POST(req) {
       message:
         "Message sent! Thanks for reaching out. I'll get back to you soon.",
     });
-  } catch (error) {
-    console.error("Contact API Route Error:", error);
+  } catch {
+    console.error("Contact email delivery failed.");
     return NextResponse.json(
       {
         success: false,

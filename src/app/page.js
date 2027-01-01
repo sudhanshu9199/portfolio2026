@@ -10,10 +10,22 @@ import Projects from "@/components/sections/ProjectsV2/Showcase";
 import SmoothScroll from "@/components/layout/SmoothScroll";
 import SkillsProficiency from "@/components/sections/SkillsProficiency/SkillsProficiency";
 import FAQSection from "@/components/sections/FAQSection";
+import { siteConfig, generateJsonLd } from "@/data/seoData";
+import { projectsData } from "@/data/projectsData";
+import { catalog } from "@/components/sections/ProjectsV2/catalog";
+
+export const metadata = {
+  alternates: { canonical: siteConfig.url },
+};
 
 export default function Home() {
+  const profile = generateJsonLd(catalog(projectsData));
   return (
     <main id="home">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(profile).replace(/</g, "\\u003c") }}
+      />
       <Preloader />
       <SmoothScroll />
       <Navbar />

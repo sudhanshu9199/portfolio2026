@@ -6,6 +6,7 @@ import { useGSAP } from "@gsap/react";
 import BrandIcon from "@/components/common/BrandIcon";
 import LeafAccent from "@/components/common/LeafAccent";
 import styles from "./Contact.module.scss";
+import { social } from "@/data/profile";
 
 const Contact = () => {
   const sectionRef = useRef(null);
@@ -115,9 +116,8 @@ const Contact = () => {
   );
 
   // Interactive Leaf Burst on hover
-  const handleLeafHover = contextSafe(() => {
-    if (!leafRef.current) return;
-    gsap.to(leafRef.current, {
+  const handleLeafHover = contextSafe((event) => {
+    gsap.to(event.currentTarget, {
       rotate: 15,
       scale: 1.25,
       duration: 0.25,
@@ -433,6 +433,7 @@ const Contact = () => {
                     <input
                       id="name"
                       name="name"
+                        maxLength={100}
                       type="text"
                       required
                       value={formData.name}
@@ -458,6 +459,7 @@ const Contact = () => {
                     <input
                       id="email"
                       name="email"
+                        maxLength={254}
                       type="email"
                       required
                       value={formData.email}
@@ -532,6 +534,7 @@ const Contact = () => {
                   <input
                     id="subject"
                     name="subject"
+                      maxLength={160}
                     type="text"
                     value={formData.subject}
                     onChange={handleChange}
@@ -554,6 +557,7 @@ const Contact = () => {
                   <textarea
                     id="message"
                     name="message"
+                      maxLength={5000}
                     rows={5}
                     required
                     value={formData.message}
@@ -682,7 +686,7 @@ const Contact = () => {
               <div className={styles.socialRow}>
                 {/* GitHub */}
                 <a
-                  href="https://github.com/sudhanshu9199"
+                  href={social.github}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.socialPillBtn}
@@ -705,7 +709,7 @@ const Contact = () => {
 
                 {/* LinkedIn */}
                 <a
-                  href="https://linkedin.com/in/sudhanshu9199"
+                  href={social.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.socialPillBtn}
@@ -724,7 +728,7 @@ const Contact = () => {
 
                 {/* Threads */}
                 <a
-                  href="https://threads.net"
+                  href={social.threads}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.socialPillBtn}

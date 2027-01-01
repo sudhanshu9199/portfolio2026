@@ -105,7 +105,7 @@ export default function PreloaderV2({ onComplete, speed = 1 }) {
 
   if (done) return null;
   return (
-    <div ref={root} data-kinetic-intro="playing" className={s.overlay} role="status" aria-label="Loading portfolio">
+    <div ref={root} data-nosnippet="" data-kinetic-intro="playing" className={s.overlay} role="status" aria-label="Loading portfolio">
       <div aria-hidden="true">
         <div className={s.panels}>
           {[0,1,2,3,4].map(i => <div key={i} data-panel="" />)}

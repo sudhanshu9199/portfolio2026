@@ -25,6 +25,6 @@ export default function robots() {
         disallow: ["/api/"],
       },
     ],
-    sitemap: `${siteConfig.url}/sitemap.xml`,
+    sitemap: new URL("/sitemap.xml", siteConfig.url).href,
   };
 }
