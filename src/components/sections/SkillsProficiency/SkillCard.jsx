@@ -1,59 +1,55 @@
-"use client";
+import { Emblem } from "./SkillIcon";
+import styles from "./SkillCard.module.scss";
 
-import React, { useState } from "react";
-import SkillIcon from "./SkillIcon";
-import styles from "./SkillsProficiency.module.scss";
+function tilt(event) {
+  if (event.pointerType === "touch") return;
+  const button = event.currentTarget;
+  const box = button.getBoundingClientRect();
+  const x = (event.clientX - box.left) / box.width;
+  const y = (event.clientY - box.top) / box.height;
+  button.style.setProperty("--rx", (0.5 - y) * 12 + "deg");
+  button.style.setProperty("--ry", (x - 0.5) * 13 + "deg");
+  button.style.setProperty("--light-x", x * 100 + "%");
+  button.style.setProperty("--light-y", y * 100 + "%");
+}
 
-const SkillCard = ({ card }) => {
-  const [isTapped, setIsTapped] = useState(false);
-
-  const levelKey = card.level ? `level_${card.level.toLowerCase()}` : "";
-  const levelClass = styles[levelKey] || "";
-
+export default function SkillCard({ skill, index, open, onToggle }) {
+  const { id, name, description, level, project, tools, logoId } = skill;
+  const contentId = "details-" + id;
   return (
-    <div
-      className={`${styles.cardWrapper} ${isTapped ? styles.active : ""}`}
-      onClick={() => setIsTapped((prev) => !prev)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          setIsTapped((prev) => !prev);
-        }
-      }}
-      tabIndex={0}
-      role="button"
-      aria-label={`${card.id} ${card.name} - ${card.level}`}
-    >
-      <div className={styles.card}>
-        <div className={styles.cardInner}>
-          {/* Level Badge: fades & slides in at top-right on hover */}
-          <div className={`${styles.levelBadge} ${levelClass}`}>
-            <span>{card.level}</span>
-          </div>
-
-          {/* Circular Logo: starts center-left, glides to top-left and scales down on hover */}
-          <div className={styles.logoCircle}>
-            <SkillIcon name={card.logoId} size={28} />
-          </div>
-
-          {/* Name Pill: starts beside logo in normal state, glides below logo on hover */}
-          <div className={styles.namePill}>
-            <span className={styles.cardIndex}>{card.id}</span>
-            <span className={styles.cardSeparator}>—</span>
-            <span className={styles.cardName}>{card.name}</span>
-          </div>
-
-          {/* Description Block: fades & slides up below name on hover */}
-          <div className={styles.descriptionWrapper}>
-            <p className={styles.description}>{card.description}</p>
-          </div>
-
-          {/* Bottom Accent Line: always present in each card */}
-          <div className={styles.bottomLine} />
-        </div>
-      </div>
-    </div>
+    <button type="button" className={styles.key} aria-expanded={open}
+      aria-controls={contentId} aria-label={tools ? `${name}, ${tools}` : name}
+      aria-describedby={open ? contentId : undefined}
+      data-skill={logoId} data-project={project} style={{ "--order": index }}
+      onPointerMove={tilt}
+      onClick={event => {
+        event.currentTarget.dataset.played = "true";
+        onToggle();
+      }}>
+      <span className={styles.lift}>
+        <span className={styles.base} />
+        <span className={styles.surface}>
+          <span className={styles.number}>{id}</span>
+          <svg className={styles.arrow} viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 19 19 5M5 5h14v14" />
+          </svg>
+          <span className={styles.stage} aria-hidden="true">
+            <span className={styles.ring} />
+            <span className={styles.float}>
+              <Emblem id={logoId} />
+            </span>
+            <span className={styles.ring} />
+            <span className={styles.sparks} />
+          </span>
+          <span className={styles.name}>{name}</span>
+          {tools && <span className={styles.tools}>{tools}</span>}
+          <span id={contentId} className={styles.details} aria-hidden={!open}>
+            <span>{description}</span>
+            <span className={styles.badge}>{project || level}</span>
+          </span>
+          <span className={styles.strip} />
+        </span>
+      </span>
+    </button>
   );
-};
-
-export default SkillCard;
+}

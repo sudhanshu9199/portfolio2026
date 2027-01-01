@@ -10,10 +10,13 @@
 
 html {
   color-scheme: light;
-  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   background-color: #f5f4ea;
 }
+
+html:has(dialog[open]) { overflow: hidden; }
+
+#contact { scroll-margin-top: 2.5rem; }
 
 body {
   min-height: 100vh;

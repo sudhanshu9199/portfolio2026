@@ -37,6 +37,7 @@ export const projectsData = [
   {
     id: "caption-generator-ai",
     title: "Caption Generator AI",
+    summary: "Turn photos into captions and hashtags with AI.",
     description:
       "An AI-powered application that analyzes uploaded images and generates personalized, playful captions designed to make social media posts more engaging and unique.",
     tags: ["AI", "FULL STACK", "MULTIMODAL"],

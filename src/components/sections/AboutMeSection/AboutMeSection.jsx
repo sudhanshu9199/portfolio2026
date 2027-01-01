@@ -1,4 +1,9 @@
-import React from "react";
+"use client";
+
+import { useRef, useState } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import SkillSpotlight from "./SkillSpotlight";
 import Image from "next/image";
 import BrandIcon from "@/components/common/BrandIcon";
 import LeafAccent from "@/components/common/LeafAccent";
@@ -30,7 +35,7 @@ const skillsCapsules = [
     theme: "orange",
     rotate: "-3deg",
     top: "71%",
-    left: "59%",
+    left: "68%",
     zIndex: 9,
   },
   {
@@ -38,8 +43,8 @@ const skillsCapsules = [
     name: "AI / ML",
     theme: "orange",
     rotate: "14deg",
-    top: "73%",
-    left: "3%",
+    top: "72%",
+    left: "2%",
     zIndex: 9,
   },
   {
@@ -47,8 +52,8 @@ const skillsCapsules = [
     name: "MongoDB",
     theme: "dark",
     rotate: "-17deg",
-    top: "72.5%",
-    left: "32%",
+    top: "71%",
+    left: "35%",
     zIndex: 10,
   },
   {
@@ -56,8 +61,8 @@ const skillsCapsules = [
     name: "Git / GitHub",
     theme: "dark",
     rotate: "-14deg",
-    top: "84%",
-    left: "60%",
+    top: "85%",
+    left: "57%",
     zIndex: 8,
   },
   {
@@ -65,8 +70,8 @@ const skillsCapsules = [
     name: "Full Stack",
     theme: "orange",
     rotate: "-1deg",
-    top: "87%",
-    left: "26%",
+    top: "86%",
+    left: "24%",
     zIndex: 7,
   },
 ];
@@ -95,122 +100,114 @@ const statsData = [
 ];
 
 const AboutMeSection = () => {
+  const section = useRef(null);
+  const [skill, setSkill] = useState(null);
+  const [dragging, setDragging] = useState(false);
+
+  useGSAP(() => {
+    const root = section.current;
+    const entrance = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
+    entrance.from("[data-line]", { opacity: 0, y: 22, stagger: .09, duration: .7 })
+      .from("[data-portrait]", { opacity: 0, y: 24, duration: .85 }, .1)
+      .from("[data-information]", { opacity: 0, x: 16, duration: .65 }, .4);
+    const counters = gsap.timeline({ paused: true });
+    root.querySelectorAll("[data-count]").forEach((el, i) => {
+      const counter = { value: 0 };
+      counters.to(counter, {
+        value: Number(el.dataset.count), duration: .95, ease: "power2.out",
+        onUpdate: () => { el.textContent = Math.round(counter.value); },
+      }, .1 * i);
+    });
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        (entry.target === root ? entrance : counters).play();
+        entry.target.setAttribute("data-revealed", "");
+        observer.unobserve(entry.target);
+      }
+    });
+    observer.observe(root);
+    observer.observe(root.querySelector("[data-stats]"));
+    return () => observer.disconnect();
+  }, { scope: section });
+
   return (
-    <section className={styles.aboutMeSection} id="about">
+    <section className={styles.aboutMeSection} id="about" ref={section}
+      data-active={skill?.id} data-dragging={dragging}>
       <div className={styles.container}>
-        {/* Top 2-Column Grid */}
         <div className={styles.topGrid}>
-          {/* Left Column: Portrait & Floating Skill Capsules */}
-          <div className={styles.imageCol}>
-            <div className={styles.imageWrapper}>
-              <Image
-                src="/assets/aboutMe3.png"
-                alt="Sudhanshu - Full Stack & AI Developer"
-                width={620}
-                height={620}
-                priority
-                className={styles.portraitImg}
-              />
-
-              {/* Interactive Physics "Jar" of Skill Capsules */}
-              <CapsuleJarPhysics capsules={skillsCapsules} />
+          <div className={styles.intro}>
+            <div className={styles.smallLabel} data-line="">
+              <BrandIcon size={38} circleColor="#ffffff" semicircleColor="#fe9f0a" />
+              About Me
             </div>
-          </div>
-
-          {/* Right Column: Bio Content & CTA */}
-          <div className={styles.contentCol}>
-            {/* Small Label Pill */}
-            <div className={styles.smallLabel}>
-              <BrandIcon
-                size={38}
-                circleColor="#ffffff"
-                semicircleColor="#fe9f0a"
-              />
-              <span className={styles.labelText}>About Me</span>
-            </div>
-
-            {/* Heading with LeafAccent */}
             <h2 className={styles.heading}>
-              Who is{" "}
-              <span className={styles.accentName}>
-                Sudhanshu Ghosh?
+              <span data-line="">Who is</span>{" "}
+              <span data-line="">Sudhanshu</span>{" "}
+              <span data-line="" className={styles.accentName}>
+                Ghosh?
                 <LeafAccent className={styles.headingLeaf} />
               </span>
             </h2>
+          </div>
 
-            {/* Bio Paragraph */}
-            <p className={styles.bioText}>
-              I'm Sudhanshu Ghosh — a Full Stack + AI Developer focused on
-              building modern web applications and exploring how AI can make
-              digital products smarter and more useful. I enjoy working across
-              the frontend, backend and AI integration layers, turning ideas
-              into practical products.
-            </p>
+          <a href="/resume.pdf" download className={styles.downloadCvBtn}>
+            Download CV
+            <span className={styles.arrowCircle} aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 4v16m-7-7 7 7 7-7" />
+              </svg>
+            </span>
+          </a>
 
-            {/* CTA & Signature Row */}
-            <div className={styles.ctaRow}>
-              <a
-                href="/resume.pdf"
-                download
-                className={styles.downloadCvBtn}
-                aria-label="Download CV"
-              >
-                <span className={styles.cvText}>Download CV</span>
-                <span className={styles.arrowCircle}>
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <line x1="5" y1="12" x2="19" y2="12" />
-                    <polyline points="12 5 19 12 12 19" />
+          <div className={styles.imageWrapper} data-portrait="">
+            <Image src="/assets/aboutMe3.png" alt="Sudhanshu Ghosh" width={620} height={620}
+              priority className={styles.portraitImg} />
+            <CapsuleJarPhysics capsules={skillsCapsules} onSelect={setSkill} onDrag={setDragging} />
+          </div>
+
+          <div className={styles.contentCol} data-information="">
+            <div className={styles.details}>
+              <div className={styles.profile} aria-hidden={!!skill}>
+                <div className={styles.hint}>
+                  <svg viewBox="0 0 90 64" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M84 5Q30 11 6 56M10 36 6 56 27 51" />
                   </svg>
-                </span>
-              </a>
-
-              <div className={styles.signatureWrapper}>
-                <Image
-                  src="/assets/sudhanshu-Signature.png"
-                  alt="Sudhanshu Ghosh Signature"
-                  width={389}
-                  height={61}
-                  className={styles.signatureImg}
-                />
+                  Drag a skill
+                </div>
+                <p className={styles.bioText}>
+                  I&apos;m Sudhanshu Ghosh — a <strong>Full Stack + AI Developer</strong> focused on
+                  building modern web applications and exploring how AI can make
+                  digital products smarter and more useful. I enjoy working across
+                  the frontend, backend and AI integration layers, turning ideas
+                  into practical products.
+                </p>
               </div>
+              <div className={styles.live} aria-live="polite" aria-atomic="true">
+                {skill && <SkillSpotlight key={skill.id} skill={skill} />}
+              </div>
+            </div>
+            <div className={styles.signatureWrapper}>
+              <Image src="/assets/sudhanshu-Signature.png" alt="Sudhanshu Ghosh Signature"
+                width={389} height={61} className={styles.signatureImg} />
+              <svg viewBox="0 0 126 17" aria-hidden="true">
+                <path d="M2 15Q80 0 112 4Q115 5 91 12Q107 9 124 12" pathLength="1" />
+              </svg>
             </div>
           </div>
         </div>
 
-        {/* Bottom Metrics / Stats Row */}
-        <div className={styles.statsRow}>
-          {statsData.map((stat, idx) => (
-            <React.Fragment key={idx}>
-              <div className={styles.statItem}>
-                <span className={styles.statValue}>{stat.value}</span>
-                <div className={styles.statTextGroup}>
-                  <span className={styles.statTitle}>{stat.title}</span>
-                  <span className={styles.statSubtitle}>{stat.subtitle}</span>
-                </div>
+        <div className={styles.statsRow} data-stats="">
+          {statsData.map(({ value, title, subtitle }) => (
+            <div className={styles.statItem} key={title}>
+              <span className={styles.statValue} aria-label={value}>
+                {value === "∞" ? value : <><span data-count={parseInt(value, 10)}>{parseInt(value, 10)}</span>+</>}
+              </span>
+              <div className={styles.statTextGroup}>
+                <span className={styles.statTitle}>{title}</span>
+                <span className={styles.statSubtitle}>{subtitle}</span>
               </div>
-
-              {idx < statsData.length - 1 && (
-                <div className={styles.statDivider} aria-hidden="true">
-                  <div className={styles.dividerLine} />
-                  <BrandIcon
-                    size={55}
-                    circleColor="#ffffff"
-                    semicircleColor="#fe9f0a"
-                    className={styles.dividerIcon}
-                  />
-                  <div className={styles.dividerLine} />
-                </div>
-              )}
-            </React.Fragment>
+            </div>
           ))}
         </div>
       </div>

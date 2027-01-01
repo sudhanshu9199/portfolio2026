@@ -56,28 +56,23 @@ export const siteConfig = {
 export const faqData = [
   {
     question: "Who is Sudhanshu Ghosh?",
-    answer:
-      "Sudhanshu Ghosh is an AI & Full-Stack Developer based in India who builds modern, scalable web applications. He bridges modern full-stack web engineering (React, Next.js, Node.js, MongoDB) with generative AI models and real-time communication systems.",
+    answer: "I’m a full-stack and AI developer based in India. I build real-time apps and AI tools.",
   },
   {
-    question: "What is Sudhanshu Ghosh's primary tech stack and expertise?",
-    answer:
-      "Sudhanshu specializes in a 3-layer architecture: 1) Core Full-Stack: React, Next.js, Node.js, Express, MongoDB, and REST APIs; 2) Real-Time & AI Collaboration: Socket.io, WebRTC, real-time messaging, and streaming AI responses; 3) Generative AI: Gemini & OpenAI APIs, prompt engineering, multimodal AI, and intelligent UI automation.",
+    question: "What’s your tech stack?",
+    answer: "I use React, Next.js, Node.js and MongoDB, with WebRTC and AI APIs for real-time features.",
   },
   {
-    question: "What flagship projects has Sudhanshu Ghosh built?",
-    answer:
-      "Sudhanshu has built several notable applications including: ConnectX (a real-time chat, voice, and video communication platform with WebRTC, Socket.io, and AI reply suggestions), AURA (a context-aware conversational AI assistant powered by the Gemini API), and Caption Generator AI (a multimodal AI tool that analyzes uploaded images and produces personalized social media captions).",
+    question: "What have you built?",
+    answer: "I built ConnectX for chat and video calls, AURA for AI conversations, and Caption Generator AI for turning photos into social captions.",
   },
   {
-    question: "What makes Sudhanshu Ghosh different from traditional full-stack developers?",
-    answer:
-      "Rather than treating AI as an afterthought or building isolated frontends, Sudhanshu focuses on 'Real-time + AI Web Applications'—engineering low-latency real-time data pipelines (WebSockets/WebRTC) coupled with streamed generative AI model integrations and modular component architecture.",
+    question: "What sets you apart?",
+    answer: "I connect live audio, video and messaging with AI. In ConnectX, for example, people can get suggested replies while they chat.",
   },
   {
-    question: "Is Sudhanshu Ghosh available for hiring, internships, or freelance projects?",
-    answer:
-      "Yes, Sudhanshu Ghosh is actively open to full-time software engineering roles, high-impact frontend/full-stack positions (India-based and global remote), and select technical collaborations. You can reach out directly via his contact form or through LinkedIn and GitHub.",
+    question: "Are you available for work?",
+    answer: "Yes. I’m open to full-time roles in India, remote work and select collaborations. Reach me through the contact form below or on LinkedIn.",
   },
 ];
 

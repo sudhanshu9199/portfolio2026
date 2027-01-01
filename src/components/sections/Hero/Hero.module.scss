@@ -34,38 +34,72 @@
 
 /* Top Pill Badge */
 .topBadge {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
   padding: 0.35rem 1.15rem 0.35rem 0.35rem;
   border-radius: $radius-full;
-  background: rgba(255, 235, 213, 0.75);
+  background: linear-gradient(110deg, #fff 12%, #fff5e3 73%, #ffe4b3);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(0, 0, 0, 0.08);
   font-size: 0.95rem;
   font-weight: 500;
   color: #111111;
   box-shadow:
-    0 4px 20px rgba(0, 0, 0, 0.04),
-    0 0 0 5px #ffffff;
+    0 7px 18px #52280012,
+    0 0 0 4px #fffcf5;
   letter-spacing: 0.01em;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 32%, #ffffff91, transparent 68%);
+    animation: sheen 6s infinite;
+    pointer-events: none;
+  }
 
   .badgeIcon {
     width: 42px;
     height: 42px;
     border-radius: 50%;
-    background: #631f00;
+    background: #171514;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
   }
 
-  .logoImg {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  svg path:last-child {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: twinkle 3s infinite;
   }
+  &:hover svg path:last-child { animation-duration: .7s; }
+}
+
+@keyframes sheen {
+  0%, 56% { transform: translateX(-100%); }
+  85%, 100% { transform: translateX(100%); }
+}
+@keyframes twinkle {
+  0%, 70% { transform: rotate(0); }
+  85% { transform: scale(.65) rotate(90deg); }
+  100% { transform: rotate(180deg); }
+}
+
+// Anchor to the end of the text, even when Ghosh wraps onto its own line.
+.underline {
+  position: absolute;
+  width: 2.9em;
+  height: .2em;
+  transform: translate(-100%, .93em);
+  fill: none;
+  stroke: #ff8b00;
+  stroke-width: 5;
+  stroke-linecap: round;
+  pointer-events: none;
 }
 
 /* Main Row: Headline + Scalloped Circle Badge */
@@ -202,6 +236,12 @@
   overflow: hidden;
   cursor: pointer;
   z-index: 2;
+  transition: box-shadow .32s, scale .4s cubic-bezier(.2,1.8,.35,1);
+  transform-origin: 0 0;
+  &:is(:hover, :focus-visible) {
+    scale: 1.12;
+    box-shadow: 0 0 0 5px #fe9f0a38;
+  }
 
   .arrowIcon {
     display: block;
@@ -225,6 +265,13 @@
   height: clamp(44rem, 85vh, 54rem);
   overflow: hidden;
   margin-top: 1rem;
+
+  &:has([data-pin-open]) .secondLayer .rightCol .quoteWrapper {
+    opacity: 0;
+    transform: translateY(16px);
+    transition-delay: 0s;
+    pointer-events: none;
+  }
 
   .firstLayer {
     position: absolute;
@@ -492,6 +539,13 @@
 
       .quoteWrapper {
         text-align: right;
+        align-self: flex-end;
+        max-width: min(100%, calc(44vw - 340px));
+        transition: opacity .25s .12s, transform .4s .12s;
+        @media (max-width: 1150px) {
+          max-width: calc(47vw - 295px);
+          .quoteText { font-size: 1rem; }
+        }
 
         .quoteMark {
           color: #fe9f0a;

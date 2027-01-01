@@ -13,7 +13,7 @@ const MyExpertise = () => {
   const [activeCardIndex, setActiveCardIndex] = useState(0);
 
   return (
-    <div className={styles.MyExpertise} id="skills">
+    <div className={styles.MyExpertise} id="expertise">
       <div className={styles.smallLabel}>
         <BrandIcon size={44} circleColor="#18181b" semicircleColor="#fe9f0a" />
         <p className={styles.label}>My expertise</p>

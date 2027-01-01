@@ -6,11 +6,13 @@ import { useGSAP } from "@gsap/react";
 import styles from "./Hero.module.scss";
 import Image from "next/image";
 import Link from "next/link";
+import CapPins from "./CapPins";
 
 export default function Hero() {
   const heroRef = useRef(null);
   const headlineRef = useRef(null);
   const badgeRef = useRef(null);
+  const portraitRef = useRef(null);
   const arrowRef = useRef(null);
   const isArrowAnimating = useRef(false);
 
@@ -38,6 +40,11 @@ export default function Hero() {
           "-=0.4",
         );
       }
+      tl.from(portraitRef.current, { y: 32, opacity: 0, duration: 0.95 }, 0.34)
+        .from("[data-underline]", { strokeDashoffset: 1, duration: 0.72, ease: "power2.inOut" }, 0.76)
+        .from("[data-pin-layer]", { autoAlpha: 0, duration: 0.36 }, 1.08)
+        .from(`.${styles.socialIconBtn}`, { y: 10, opacity: 0, stagger: 0.07, duration: 0.32, clearProps: "transform,opacity" }, 0.72);
+
       if (intro) {
         const reveal = () => tl.play();
         intro.addEventListener("portfolio-reveal", reveal, { once: true });
@@ -81,15 +88,11 @@ export default function Hero() {
       <div className={styles.heroContentWrapper}>
         {/* Top Badge */}
         <div ref={badgeRef} className={styles.topBadge}>
-          <div className={styles.badgeIcon}>
-            <Image
-              src="/assets/devBadge.webp"
-              alt="Developer badge"
-              width={38}
-              height={38}
-              priority
-              className={styles.logoImg}
-            />
+          <div className={styles.badgeIcon} aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="29" height="29" fill="none">
+              <path d="m6 11 6 6-6 6m10 0h8" stroke="white" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M22 3Q23 10 29 11Q23 12 22 19Q21 12 15 11Q21 10 22 3" fill="#ffa313" />
+            </svg>
           </div>
           <p>AI & Full Stack Developer</p>
         </div>
@@ -101,6 +104,9 @@ export default function Hero() {
               {"I'm "}
               <span className={styles.nameHighlight}>
                 Sudhanshu Ghosh
+                <svg className={styles.underline} viewBox="0 0 240 19" preserveAspectRatio="none" aria-hidden="true">
+                  <path data-underline="" d="M4 15Q100 -2 236 6" pathLength="1" strokeDasharray="1" />
+                </svg>
                 {/* 3-Petal Leaf Accent */}
                 <span className={styles.leafIcon} aria-hidden="true">
                   <svg
@@ -205,6 +211,7 @@ export default function Hero() {
         <div className={styles.firstLayer}>
           <Image
             src="/assets/own_try2.png"
+            ref={portraitRef}
             alt="Hero visual"
             width={808}
             height={808}
@@ -380,6 +387,7 @@ export default function Hero() {
             </div>
           </div>
         </div>
+        <CapPins portraitRef={portraitRef} />
       </div>
     </section>
   );
